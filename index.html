@@ -10,13 +10,13 @@
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Atlas de Políticas Municipales" />
     <meta property="og:description" content="Políticas públicas municipales de todo el mundo, ordenadas por temática, con nivel de evidencia honesto para cada resultado citado." />
-    <meta property="og:image" content="og-image.png" />
+    <meta property="og:image" content="https://gsagarraga.github.io/atlas.politicas.municipales/og-image.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Atlas de Políticas Municipales" />
     <meta name="twitter:description" content="Políticas públicas municipales de todo el mundo, ordenadas por temática, con nivel de evidencia honesto para cada resultado citado." />
-    <meta name="twitter:image" content="og-image.png" />
+    <meta name="twitter:image" content="https://gsagarraga.github.io/atlas.politicas.municipales/og-image.png" />
     <!-- amCharts 5 (globo 3D): se carga desde internet. El resto del sitio funciona sin conexión. -->
     <script src="https://cdn.amcharts.com/lib/5/index.js"></script>
     <script src="https://cdn.amcharts.com/lib/5/map.js"></script>
@@ -17503,7 +17503,7 @@ function GlobeView(props) {
     const offsetCache = React.useRef({ key: null, value: null });
     const [failed, setFailed] = React.useState(false);
     useEffect(() => {
-        if (!window.am5 || !window.am5map || !(window.am5geodata_worldHigh || window.am5geodata_worldLow)) {
+        if (!window.am5 || !window.am5map || !window.am5themes_Animated || !(window.am5geodata_worldHigh || window.am5geodata_worldLow)) {
             amRef.current.failed = true;
             setFailed(true);
             return;
@@ -17884,6 +17884,28 @@ function App() {
     }, [filtered]);
     const unmapped = useMemo(() => filtered.filter((p) => !CITY_COORDS[p.ciudad]), [filtered]);
     const selectedPolicy = policies.find((p) => p.id === selectedId) || null;
+    React.useLayoutEffect(() => {
+        if (!selectedPolicy) return;
+        const modal = document.querySelector(".atlas-detail-card");
+        const before = document.activeElement;
+        const close = modal.querySelector(".atlas-detail-close");
+        close.focus();
+        function trap(e) {
+            if (e.key !== "Tab") return;
+            const buttons = modal.querySelectorAll("button:not([disabled]),a[href]");
+            const last = buttons[buttons.length-1];
+            if (document.activeElement === (e.shiftKey ? close : last)) {
+                e.preventDefault();
+                (e.shiftKey ? last : close).focus();
+            }
+        }
+        modal.addEventListener("keydown", trap);
+        return () => {
+            modal.removeEventListener("keydown", trap);
+            const target = before && before.isConnected && before !== document.body ? before : document.querySelector(".atlas-search");
+            if (target) target.focus({preventScroll:true});
+        };
+    }, [selectedId]);
     function clientToSvgPoint(clientX, clientY) {
         const svg = mapSvgRef.current;
         if (!svg)
@@ -18494,6 +18516,7 @@ function App() {
           padding-left: 9px;
         }
         .atlas-card-footer {
+          flex-wrap: wrap;
           margin-top: auto;
           padding-top: 10px;
           display: flex;
@@ -18707,7 +18730,7 @@ function App() {
                 React.createElement("h1", null, "Atlas de Pol\u00EDticas Municipales"),
                 React.createElement("p", null, "Pol\u00EDticas p\u00FAblicas locales de otras ciudades del mundo, ordenadas por tem\u00E1tica y con un nivel de evidencia honesto para cada resultado citado \u2014 pensado para saber cu\u00E1les conviene tomar como modelo y cu\u00E1les conviene mirar con m\u00E1s cautela.")))),
             React.createElement("div", { className: "atlas-controls" },
-                React.createElement("input", { className: "atlas-search", type: "text", placeholder: "Buscar por ciudad, pa\u00EDs o palabra clave\u2026", value: search, onChange: (e) => setSearch(e.target.value) }),
+                React.createElement("input", { className: "atlas-search", "aria-label": "Buscar por ciudad, país o palabra clave", type: "text", placeholder: "Buscar por ciudad, pa\u00EDs o palabra clave\u2026", value: search, onChange: (e) => setSearch(e.target.value) }),
                 React.createElement("button", { className: "atlas-filter-btn", onClick: () => setFiltersOpen((v) => !v), "aria-pressed": filtersOpen, "aria-expanded": filtersOpen },
                     React.createElement(SlidersHorizontal, { size: 15 }),
                     "Filtros",
@@ -18775,10 +18798,11 @@ function App() {
                             React.createElement("span", null,
                                 p.anio ? `${p.anio} · ` : "",
                                 p.fuenteUrl ? (React.createElement("a", { href: p.fuenteUrl, target: "_blank", rel: "noreferrer" }, p.fuenteNombre || "fuente")) : (React.createElement("span", { className: "atlas-badge pending" }, "fuente pendiente"))),
+                            React.createElement("button", { type:"button", className:"atlas-copy-link", "aria-haspopup":"dialog", onClick: () => setSelectedId(p.id) }, "Ver ficha"),
                             React.createElement("button", { className: "atlas-copy-link", onClick: () => copyPolicyLink(p.id) }, copiedId === p.id ? "¡Copiado!" : "Copiar link")))));
             }))))),
         selectedPolicy && (React.createElement("div", { className: "atlas-modal-overlay", onClick: () => setSelectedId(null) },
-            React.createElement("article", { className: "atlas-modal atlas-detail-card", onClick: (e) => e.stopPropagation() },
+            React.createElement("article", { className: "atlas-modal atlas-detail-card", role: "dialog", "aria-modal": true, "aria-label": selectedPolicy.titulo, onClick: (e) => e.stopPropagation() },
                 React.createElement("button", { className: "atlas-detail-close", onClick: () => setSelectedId(null) }, "cerrar"),
                 (() => {
                     const cat = catById[selectedPolicy.categoria] || CATEGORIES[0];

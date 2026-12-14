@@ -1,6 +1,6 @@
 # Mejoras propuestas · Atlas de Políticas Municipales
 
-- [ ] Validar identificadores únicos, fuentes y categorías de evidencia antes de incorporar fichas.
+- [x] Validar identificadores únicos, fuentes y categorías de evidencia antes de incorporar fichas.
 - [ ] Separar la edición del catálogo de la compilación de la interfaz conservando los filtros y el mapa.
 
 ## Cómo verificar los resultados

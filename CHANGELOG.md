@@ -1,5 +1,9 @@
 # Historial · Atlas de Políticas Municipales
 
+## 2026-12-13 · Fichas accesibles desde las tarjetas
+
+Las tarjetas permiten abrir una ficha con teclado. El diálogo tiene nombre, controla el foco y lo devuelve al salir. Se etiquetó la búsqueda y se amplió el control de dependencias del globo.
+
 ## 2026-12-13 · Documentación de mantenimiento
 
 Base revisada en [5ab7ad0](https://github.com/gsagarraga/atlas.politicas.municipales/commit/5ab7ad0df55e9307691c1e2177688245ab48fd4d). Se documentaron la estructura, las pruebas sugeridas y los pendientes. Esta entrada inicia el registro y no reconstruye versiones anteriores. Solo se modificó documentación.
