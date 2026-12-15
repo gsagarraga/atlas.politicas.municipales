@@ -1,5 +1,9 @@
 # Historial · Atlas de Políticas Municipales
 
+## 2026-12-15 · Portada pública y controles
+
+Se mejoraron la carga inicial, el foco del teclado y los metadatos. Se agregaron una captura de la portada y pruebas locales.
+
 ## 2026-12-15 · Navegación móvil
 
 El globo carga amCharts y la cartografía desde lib/globo/. La animación es opcional. Atrás cierra primero la ficha y luego los filtros. Se conservan los datos de las 300 políticas.

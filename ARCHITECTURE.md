@@ -26,3 +26,7 @@ Desde la raíz, ejecutá `python tests/verificar.py` con Python 3. El control us
 Las páginas con paneles usan entradas temporales de historial. Los selectores de la lista layers se ordenan desde el fondo hasta la ventana superior. El código de cierre reutiliza los controles de la interfaz. Al agregar una ventana, verificá Atrás, cierre manual y regreso a la página anterior.
 
 Probá la portada sin conexiones externas. Deben verse los puntos y el globo incluso sin Animated.js. Actualizá los archivos del motor y del mapa en conjunto.
+
+## Control de publicación
+
+Ejecutá `python3 tests/sitio.py` antes de integrar cambios. Verifica metadatos, dependencias locales, sintaxis JavaScript y los controles de datos disponibles. Si cambia la interfaz, renová `docs/vista.webp` desde la portada pública y revisá el teclado y el ancho móvil.
