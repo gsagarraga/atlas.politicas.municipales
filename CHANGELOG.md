@@ -1,5 +1,9 @@
 # Historial · Atlas de Políticas Municipales
 
+## 2026-12-15 · Navegación móvil
+
+El globo carga amCharts y la cartografía desde lib/globo/. La animación es opcional. Atrás cierra primero la ficha y luego los filtros. Se conservan los datos de las 300 políticas.
+
 ## 2026-12-13 · Fichas accesibles desde las tarjetas
 
 Las tarjetas permiten abrir una ficha con teclado. El diálogo tiene nombre, controla el foco y lo devuelve al salir. Se etiquetó la búsqueda y se amplió el control de dependencias del globo.

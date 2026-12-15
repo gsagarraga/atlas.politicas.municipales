@@ -6,7 +6,7 @@ index.html reúne React, los registros de POLICIES y los componentes. App coordi
 
 ## Componentes y dependencias
 
-GlobeView usa amCharts 5 y geodatos externos. Si faltan esas bibliotecas, el componente activa una vista alternativa. og-image.png es la vista previa social.
+GlobeView usa las copias de amCharts 5 y worldHigh de lib/globo/. Conservá el enlace de atribución y la licencia. Se pueden usar tarjetas si no se carga la biblioteca. Si faltan esas bibliotecas, el componente activa una vista alternativa. og-image.png es la vista previa social.
 
 ## Verificación de extremo a extremo
 
@@ -20,3 +20,9 @@ Si amCharts no está disponible, usá la alternativa de tarjetas. Probá una con
 Desde la raíz, ejecutá `python tests/verificar.py` con Python 3. El control usa la biblioteca estándar y lee los archivos locales.
 
 [Volver al proyecto](README.md)
+
+## Atrás en celulares
+
+Las páginas con paneles usan entradas temporales de historial. Los selectores de la lista layers se ordenan desde el fondo hasta la ventana superior. El código de cierre reutiliza los controles de la interfaz. Al agregar una ventana, verificá Atrás, cierre manual y regreso a la página anterior.
+
+Probá la portada sin conexiones externas. Deben verse los puntos y el globo incluso sin Animated.js. Actualizá los archivos del motor y del mapa en conjunto.

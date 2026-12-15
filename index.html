@@ -17,11 +17,11 @@
     <meta name="twitter:title" content="Atlas de Políticas Municipales" />
     <meta name="twitter:description" content="Políticas públicas municipales de todo el mundo, ordenadas por temática, con nivel de evidencia honesto para cada resultado citado." />
     <meta name="twitter:image" content="https://gsagarraga.github.io/atlas.politicas.municipales/og-image.png" />
-    <!-- amCharts 5 (globo 3D): se carga desde internet. El resto del sitio funciona sin conexión. -->
-    <script src="https://cdn.amcharts.com/lib/5/index.js"></script>
-    <script src="https://cdn.amcharts.com/lib/5/map.js"></script>
-    <script src="https://cdn.amcharts.com/lib/5/geodata/worldHigh.js"></script>
-    <script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+    <!-- Copias locales compatibles. Ver lib/globo/LICENSE. -->
+    <script src="./lib/globo/index.js"></script>
+    <script src="./lib/globo/map.js"></script>
+    <script src="./lib/globo/worldHigh.js"></script>
+    <script src="./lib/globo/Animated.js"></script>
     <script>
 
 // --- React y ReactDOM empaquetados localmente (sin depender de ningún CDN externo) ---
@@ -17503,14 +17503,13 @@ function GlobeView(props) {
     const offsetCache = React.useRef({ key: null, value: null });
     const [failed, setFailed] = React.useState(false);
     useEffect(() => {
-        if (!window.am5 || !window.am5map || !window.am5themes_Animated || !(window.am5geodata_worldHigh || window.am5geodata_worldLow)) {
+        if (!window.am5 || !window.am5map || !(window.am5geodata_worldHigh || window.am5geodata_worldLow)) {
             amRef.current.failed = true;
             setFailed(true);
             return;
         }
         const root = am5.Root.new(divRef.current);
-        root._logo && root._logo.dispose();
-        root.setThemes([am5themes_Animated.new(root)]);
+        if (window.am5themes_Animated) root.setThemes([am5themes_Animated.new(root)]);
         const INK = 0x1B2A3D, PAPER = 0xEEF2EA, GOLD = 0xC08A2E, COUNTRY = 0x33496A, COUNTRY_HOVER = 0x45608A;
         const chart = root.container.children.push(am5map.MapChart.new(root, {
             panX: "rotateX",
@@ -17727,9 +17726,10 @@ function GlobeView(props) {
     return (React.createElement("div", { className: "atlas-map-wrap atlas-globe-wrap" },
         React.createElement("div", { ref: divRef, className: "atlas-globe-canvas" }),
         failed && (React.createElement("div", { className: "atlas-globe-fallback" },
-            React.createElement("p", null, "No se pudo cargar el globo: necesita conexi\u00F3n a internet la primera vez que se abre."),
+            React.createElement("p", { role: "status" }, "No se pudo cargar el mapa. Podés volver a intentarlo o consultar las políticas en tarjetas."),
+            React.createElement("button", { type: "button", className: "atlas-toggle-btn", onClick: () => window.location.reload() }, "Reintentar"),
             React.createElement("button", { type: "button", className: "atlas-toggle-btn", onClick: props.onShowCards }, "Ver las pol\u00EDticas en tarjetas"))),
-        React.createElement("div", { className: "atlas-map-overlay-caption" },
+        !failed && React.createElement("div", { className: "atlas-map-overlay-caption" },
             React.createElement("p", { className: "atlas-map-caption" }, "Arrastr\u00E1 para rotar el globo. Rueda o doble clic para acercar. Shift + arrastrar para hacer zoom a una zona. Toc\u00E1 un punto para ver el detalle."),
             unmapped.length > 0 && (React.createElement("p", { className: "atlas-map-unmapped" }, "Sin coordenadas: " + unmapped.map((p) => p.ciudad).join(", ") + ".")))));
 }
@@ -18322,7 +18322,7 @@ function App() {
           max-height: none;
           width: 100%;
         }
-        .atlas-globe-wrap { padding: 0; }
+        .atlas-globe-wrap { padding: 0; min-height: 290px; }
         .atlas-globe-fallback {
           position: absolute; inset: 0; z-index: 3;
           display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -18346,6 +18346,10 @@ function App() {
           z-index: 5;
         }
         .atlas-globe-wrap .atlas-map-overlay-caption {
+          position: static;
+          max-width: none;
+          margin: 0;
+          flex: none;
           background: rgba(27, 42, 61, 0.85);
           border-color: rgba(238, 242, 234, 0.25);
         }
@@ -18730,7 +18734,7 @@ function App() {
                 React.createElement("h1", null, "Atlas de Pol\u00EDticas Municipales"),
                 React.createElement("p", null, "Pol\u00EDticas p\u00FAblicas locales de otras ciudades del mundo, ordenadas por tem\u00E1tica y con un nivel de evidencia honesto para cada resultado citado \u2014 pensado para saber cu\u00E1les conviene tomar como modelo y cu\u00E1les conviene mirar con m\u00E1s cautela.")))),
             React.createElement("div", { className: "atlas-controls" },
-                React.createElement("input", { className: "atlas-search", "aria-label": "Buscar por ciudad, país o palabra clave", type: "text", placeholder: "Buscar por ciudad, pa\u00EDs o palabra clave\u2026", value: search, onChange: (e) => setSearch(e.target.value) }),
+                React.createElement("input", { className: "atlas-search", "aria-label": "Buscar por ciudad, país o palabra clave", type: "text", placeholder: "Buscar en el Atlas…", value: search, onChange: (e) => setSearch(e.target.value) }),
                 React.createElement("button", { className: "atlas-filter-btn", onClick: () => setFiltersOpen((v) => !v), "aria-pressed": filtersOpen, "aria-expanded": filtersOpen },
                     React.createElement(SlidersHorizontal, { size: 15 }),
                     "Filtros",
@@ -18849,5 +18853,67 @@ function App() {
     
     
     </script>
-  </body>
+  
+<script>
+// Cada nivel visible aporta una entrada temporal. El cierre usa el control de la propia página.
+(() => {
+  const layers = [
+  [
+    ".atlas-filter-panel",
+    ".atlas-filter-btn"
+  ],
+  [
+    ".atlas-modal-overlay",
+    ".atlas-detail-close"
+  ]
+];
+  const mobile = matchMedia('(pointer: coarse), (max-width: 920px)');
+  const key = '__gsOverlay';
+  let depth = 0, waiting = false;
+  const active = () => layers.filter(([selector]) => document.querySelector(selector));
+  function sync() {
+    if (waiting || (!mobile.matches && !depth)) return;
+    const target = active().length;
+    if (target < depth) {
+      if (history.state?.[key] !== depth) { depth = target; return; }
+      waiting = true;
+      history.go(target - depth);
+      return;
+    }
+    while (depth < target) {
+      history.pushState({...history.state, [key]: depth + 1}, '');
+      depth++;
+    }
+  }
+  window.addEventListener('popstate', event => {
+    const previous = depth;
+    depth = event.state?.[key] || 0;
+    if (!waiting && depth < previous) {
+      const items = active();
+      for (const [,button] of items.slice(depth).reverse()) {
+        document.querySelector(button)?.click();
+      }
+    }
+    waiting = false;
+    // Si Adelante recupera una entrada ya cerrada, no recrear una ventana sin contenido.
+    if (depth > active().length) {
+      depth = active().length;
+      history.replaceState({...history.state,[key]:depth}, '');
+    }
+  });
+  // Los enlaces internos del menú deben conservar el destino elegido.
+  document.addEventListener('click', e => {
+    if (!depth || !e.target.closest('a[href^="#"]')) return;
+    const link = e.target.closest('a[href^="#"]');
+    if (link.target || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    depth = 0;
+    history.replaceState({...history.state,[key]:0}, '');
+  }, true);
+  const observer = new MutationObserver(sync);
+  observer.observe(document.body, {subtree:true,childList:true,attributes:true,
+    attributeFilter:['class','hidden','aria-expanded','open']});
+  sync();
+})();
+</script>
+</body>
 </html>
