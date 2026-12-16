@@ -10,6 +10,32 @@
 <meta property="og:image:alt" content="Atlas de Políticas Municipales">
 <link rel="preload" href="./lib/globo/worldHigh.js" as="script">
 <style>:focus-visible{outline:3px solid #2786cc;outline-offset:3px;box-shadow:0 0 0 3px white}</style>
+<style>
+.gs-sign{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;text-align:left;width:100%;max-width:1160px;margin:18px auto 0;padding:16px 0 0;border-top:1px solid var(--gs-line);font:400 14px/1.35 Rubik,system-ui,sans-serif;color:var(--gs-ink);letter-spacing:normal;text-transform:none}
+.gs-sign .gs-id,.gs-sign .gs-links,.gs-sign a{display:flex;align-items:center}
+.gs-sign .gs-id{gap:10px;min-width:0}
+.gs-sign .gs-logo{align-self:flex-start;font:850 18px/20px Rubik,system-ui,sans-serif;letter-spacing:-1.2px;color:var(--gs-soft)}
+.gs-sign .gs-logo span{color:var(--gs-accent)}
+.gs-sign .gs-name{display:block;font-size:16px;font-weight:650;letter-spacing:-.35px}
+.gs-sign .gs-city{display:block;font-size:13px;color:var(--gs-soft);margin-top:2px}
+.gs-sign .gs-links{gap:0 20px;flex-wrap:wrap}
+.gs-sign a{min-height:40px;gap:6px;text-decoration:none;color:var(--gs-ink);font:500 14px/1.3 Rubik,system-ui,sans-serif;background:none;border:0;padding:0}
+.gs-sign a.gs-more{color:var(--gs-accent);font-weight:650}
+.gs-sign a.gs-more:before{content:"";height:18px;width:1px;background:var(--gs-line);margin-right:12px}
+.gs-sign a:hover,.gs-sign a:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.gs-sign a:focus-visible{outline:2px solid var(--gs-accent);outline-offset:2px}
+.gs-sign svg{width:17px;height:17px;flex:none}
+@media(max-width:850px){
+.gs-sign{display:block;padding-top:15px}
+.gs-sign .gs-logo{font-size:16px;letter-spacing:-1px}
+.gs-sign .gs-links{display:flex;gap:0 8px;justify-content:space-between;margin-top:7px}
+.gs-sign a{min-height:44px;font-size:clamp(12px,3.65vw,14px)}
+.gs-sign a.gs-more{width:100%;justify-content:space-between;border-top:1px solid var(--gs-line);margin-top:3px;font-size:14px}
+.gs-sign a.gs-more:before{display:none}
+}
+@media print{.gs-sign .gs-links{display:none}}
+.gs-sign{--gs-ink:#1b2a3d;--gs-soft:#53635e;--gs-accent:#25596a;--gs-line:#ced8cf;}.atlas-footer .gs-sign{margin:0 auto;padding-top:7px}.atlas-footer .atlas-last-updated{width:100%}.atlas-footer{gap:6px}
+</style>
 <title>Atlas de Políticas Municipales</title>
     <meta name="description" content="Políticas públicas municipales de todo el mundo, ordenadas por temática, con nivel de evidencia honesto para cada resultado citado." />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iNyIgZmlsbD0iIzFCMkEzRCIvPjxwYXRoIGQ9Ik0xNiA3Yy0zLjMgMC02IDIuNi02IDYgMCA0LjUgNiAxMiA2IDEyczYtNy41IDYtMTJjMC0zLjQtMi43LTYtNi02eiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQzA4QTJFIiBzdHJva2Utd2lkdGg9IjIiLz48Y2lyY2xlIGN4PSIxNiIgY3k9IjEzIiByPSIyLjMiIGZpbGw9IiNDMDhBMkUiLz48L3N2Zz4=" />
@@ -18842,17 +18868,10 @@ function App() {
                         selectedPolicy.fuenteUrl ? (React.createElement("a", { href: selectedPolicy.fuenteUrl, target: "_blank", rel: "noreferrer" }, selectedPolicy.fuenteNombre || "fuente")) : (React.createElement("span", { className: "atlas-badge pending" }, "fuente pendiente"))),
                     React.createElement("button", { className: "atlas-copy-link", onClick: () => copyPolicyLink(selectedPolicy.id) }, copiedId === selectedPolicy.id ? "¡Copiado!" : "Copiar link"))))),
         (React.createElement("footer", { className: "atlas-footer" + (viewMode === "map" ? " atlas-footer-compact" : "") },
-            React.createElement("p", null, "Plataforma creada por Gonzalo Sagarraga \u00B7 San Francisco, C\u00F3rdoba, Argentina. 2026"),
             React.createElement("p", { className: "atlas-last-updated" },
                 "\u00DAltima actualizaci\u00F3n: ",
                 LAST_UPDATED),
-            React.createElement("div", { className: "atlas-footer-links" },
-                React.createElement("a", { href: "https://www.linkedin.com/in/gsagarraga/", target: "_blank", rel: "noreferrer", "aria-label": "LinkedIn", title: "LinkedIn" },
-                    React.createElement(Linkedin, { size: 16 })),
-                React.createElement("a", { href: "https://www.instagram.com/gsagarraga", target: "_blank", rel: "noreferrer", "aria-label": "Instagram", title: "Instagram" },
-                    React.createElement(Instagram, { size: 16 })),
-                React.createElement("a", { href: "mailto:gsagarraga@gmail.com", "aria-label": "Email", title: "Email" },
-                    React.createElement(Mail, { size: 16 })))))));
+            React.createElement("div", {"className": "gs-sign"}, React.createElement("span", {"className": "gs-id"}, React.createElement("span", {"className": "gs-logo", "aria-hidden": "true"}, "GS", React.createElement("span", {}, ".")), React.createElement("span", {}, React.createElement("span", {"className": "gs-name"}, "Gonzalo Sagarraga"), React.createElement("span", {"className": "gs-city"}, "San Francisco, Córdoba, Argentina · 2026"))), React.createElement("div", {"className": "gs-links"}, React.createElement("a", {"href": "https://www.instagram.com/gsagarraga", "target": "_blank", "rel": "noopener noreferrer"}, "Instagram"), React.createElement("a", {"href": "https://www.linkedin.com/in/gsagarraga/", "target": "_blank", "rel": "noopener noreferrer"}, "LinkedIn"), React.createElement("a", {"href": "mailto:gsagarraga@gmail.com"}, React.createElement("svg", {"aria-hidden": "true", "viewBox": "0 0 24 24", "fill": "none", "stroke": "currentColor", "strokeWidth": "1.8"}, React.createElement("rect", {"x": "2", "y": "5", "width": "20", "height": "14", "rx": "1"}), React.createElement("path", {"d": "m2 6 10 7L22 6"})), "Contacto"), React.createElement("a", {"className": "gs-more", "href": "https://gsagarraga.github.io/"}, "Más proyectos", React.createElement("svg", {"aria-hidden": "true", "viewBox": "0 0 24 24", "fill": "none", "stroke": "currentColor", "strokeWidth": "2"}, React.createElement("path", {"d": "M5 19 19 5M5 5H19V19"})))))))));
 }
 
     ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
