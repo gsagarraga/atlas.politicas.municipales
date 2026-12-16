@@ -1,5 +1,9 @@
 # Historial · Atlas de Políticas Municipales
 
+## 2026-12-16 · Globo y firma
+
+Se unificó el encabezado de Mapa y Tarjetas. El pie queda debajo del área del globo, con la autoría sobre la firma GS y el punto celeste. La vista general simplifica contornos y recupera el detalle al acercar. La rotación automática se pausa cuando el globo queda oculto o se abre una ficha.
+
 ## 2026-12-16 · Pie de página
 
 Se explicitó la autoría y se centró el grupo de enlaces de contacto en pantallas angostas.

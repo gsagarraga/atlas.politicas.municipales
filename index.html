@@ -11,30 +11,28 @@
 <link rel="preload" href="./lib/globo/worldHigh.js" as="script">
 <style>:focus-visible{outline:3px solid #2786cc;outline-offset:3px;box-shadow:0 0 0 3px white}</style>
 <style>
-.gs-sign{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;text-align:left;width:100%;max-width:1160px;margin:18px auto 0;padding:16px 0 0;border-top:1px solid var(--gs-line);font:400 14px/1.35 Rubik,system-ui,sans-serif;color:var(--gs-ink);letter-spacing:normal;text-transform:none}
+@font-face{font-family:RubikFirma;src:url('fonts/rubik.woff2') format('woff2');font-weight:300 900;font-display:swap}
+.gs-sign{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;text-align:left;width:100%;max-width:1160px;margin:18px auto 0;padding:16px 0 0;border-top:1px solid var(--gs-line);font:400 14px/1.35 RubikFirma,Rubik,system-ui,sans-serif;color:var(--gs-ink);letter-spacing:normal;text-transform:none}
 .gs-sign .gs-id,.gs-sign .gs-links,.gs-sign a{display:flex;align-items:center}
-.gs-sign .gs-id{gap:10px;min-width:0}
-.gs-sign .gs-logo{align-self:flex-start;font:850 18px/20px Rubik,system-ui,sans-serif;letter-spacing:-1.2px;color:var(--gs-soft)}
-.gs-sign .gs-logo span{color:var(--gs-accent)}
-.gs-sign .gs-intro{color:var(--gs-soft);font-size:13px}
+.gs-sign .gs-id{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-width:0}
+.gs-sign .gs-byline{display:flex;align-items:center;gap:7px}
+.gs-sign .gs-logo{align-self:flex-start;font:850 18px/20px RubikFirma,Rubik,system-ui,sans-serif;letter-spacing:-.055em;color:var(--gs-ink);white-space:nowrap}
+.gs-sign .gs-logo span{color:#409bd8}
+.gs-sign .gs-links a svg{color:var(--gs-accent)}
+.gs-sign .gs-intro{font-size:12px;line-height:1.25;color:var(--gs-soft);margin-bottom:4px}
 .gs-sign .gs-name{display:inline-block;font-size:16px;font-weight:650;letter-spacing:-.35px}
-.gs-sign .gs-city{display:block;font-size:13px;color:var(--gs-soft);margin-top:2px}
+.gs-sign .gs-city{display:block;font-size:13px;color:var(--gs-soft);margin-top:1px}
 .gs-sign .gs-links{gap:0 20px;flex-wrap:wrap}
-.gs-sign a{min-height:40px;gap:6px;text-decoration:none;color:var(--gs-ink);font:500 14px/1.3 Rubik,system-ui,sans-serif;background:none;border:0;padding:0}
+.gs-sign a{min-height:40px;gap:6px;text-decoration:none;color:var(--gs-ink);font:500 14px/1.3 RubikFirma,Rubik,system-ui,sans-serif;background:none;border:0;padding:0}
 .gs-sign a.gs-more{color:var(--gs-accent);font-weight:650}
 .gs-sign a.gs-more:before{content:"";height:18px;width:1px;background:var(--gs-line);margin-right:12px}
 .gs-sign a:hover,.gs-sign a:focus-visible{text-decoration:underline;text-underline-offset:4px}
 .gs-sign a:focus-visible{outline:2px solid var(--gs-accent);outline-offset:2px}
 .gs-sign svg{width:17px;height:17px;flex:none}
 @media(max-width:940px){
-.gs-sign .gs-id>span:last-child{display:contents}
-.gs-sign .gs-id{display:grid;justify-content:center;text-align:center;grid-template-columns:1fr auto auto 1fr;align-items:center;gap:1px 7px}
-.gs-sign .gs-intro,.gs-sign .gs-city{grid-column:1/-1}
-.gs-sign .gs-intro{grid-row:1;margin-bottom:2px}
-.gs-sign .gs-logo{grid-column:2;justify-self:end;align-self:center}
-.gs-sign .gs-name{grid-column:3;text-align:left}
+.gs-sign .gs-id{align-items:center;text-align:center}
 .gs-sign{display:block;padding-top:15px}
-.gs-sign .gs-logo{font-size:16px;letter-spacing:-1px}
+.gs-sign .gs-logo{font-size:16px}
 .gs-sign .gs-links{display:flex;gap:0 clamp(12px,5vw,24px);justify-content:center;margin-top:7px}
 .gs-sign a{min-height:44px;font-size:clamp(12px,3.65vw,14px)}
 .gs-sign a.gs-more{width:100%;justify-content:center;border-top:1px solid var(--gs-line);margin-top:3px;font-size:14px}
@@ -17533,12 +17531,14 @@ function computePointOffsets(items, CITY_COORDS) {
     pts.forEach((q) => { out[q.id] = [q.ox, q.oy]; });
     return out;
 }
+let overviewRef;
 function GlobeView(props) {
     const filtered = props.filtered, selectedId = props.selectedId, setSelectedId = props.setSelectedId,
         catById = props.catById, CATEGORIES = props.CATEGORIES, CITY_COORDS = props.CITY_COORDS,
         unmapped = props.unmapped;
     const divRef = React.useRef(null);
     const amRef = React.useRef({});
+    const selectedRef = React.useRef(selectedId);
     const dragRef = React.useRef(null);
     const offsetCache = React.useRef({ key: null, value: null });
     const [failed, setFailed] = React.useState(false);
@@ -17549,7 +17549,7 @@ function GlobeView(props) {
             return;
         }
         const root = am5.Root.new(divRef.current);
-        if (window.am5themes_Animated) root.setThemes([am5themes_Animated.new(root)]);
+        root.fps = 30;
         const INK = 0x1B2A3D, PAPER = 0xEEF2EA, GOLD = 0xC08A2E, COUNTRY = 0x33496A, COUNTRY_HOVER = 0x45608A;
         const chart = root.container.children.push(am5map.MapChart.new(root, {
             panX: "rotateX",
@@ -17561,9 +17561,9 @@ function GlobeView(props) {
             minZoomLevel: 0.5,
             paddingTop: 0, paddingBottom: 0, paddingLeft: 0, paddingRight: 0,
         }));
-        const grain = am5.GrainPattern.new(root, { maxOpacity: 0.07, color: am5.color(0x000000) });
+
         chart.set("background", am5.Rectangle.new(root, {
-            fill: am5.color(INK), fillOpacity: 1, fillPattern: grain,
+            fill: am5.color(INK), fillOpacity: 1,
         }));
         const backgroundSeries = chart.series.unshift(am5map.MapPolygonSeries.new(root, {}));
         backgroundSeries.mapPolygons.template.setAll({
@@ -17604,9 +17604,45 @@ function GlobeView(props) {
                     geometry: { type: "MultiPolygon", coordinates: MALVINAS_POLYGONS } });
             }
         }
+        // En la vista general no dibujar cada vértice subpíxel de la costa.
+        // Al acercar se recuperan los contornos originales.
+        function reduceRing(ring){
+            if(ring.length<8)return ring;
+            const keep = new Set([0,ring.length-1]);
+            function split(a,b){
+                const [x,y]=ring[a], dx=ring[b][0]-x,dy=ring[b][1]-y,len=dx*dx+dy*dy;
+                let best=.34*.34, mid=-1;
+                for(let i=a+1;i<b;i++){
+                    const px=ring[i][0]-x,py=ring[i][1]-y;
+                    const f=len?Math.max(0,Math.min(1,(px*dx+py*dy)/len)):0;
+                    const d=(px-f*dx)**2+(py-f*dy)**2;
+                    if(d>best){mid=i;best=d;}
+                }
+                if(mid!==-1){keep.add(mid);split(a,mid);split(mid,b);}
+            }
+            split(0,ring.length-1);
+            if(keep.size<4)return ring;
+            const result=ring.filter((v,i)=>keep.has(i));
+            const area=a=>a.slice(1).reduce((s,[x,y],j)=>s+(a[j][0]*y-x*a[j][1]),0);
+            return area(result)*area(ring)>0 ? result : ring;
+        }
+        function overview(){
+            const result=worldData.features.map(f=>{
+                const g=f.geometry;
+                const coords=g.type==='Polygon'?g.coordinates.map(reduceRing):g.coordinates.map(poly=>poly.map(reduceRing));
+                return {...f,geometry:{...g,coordinates:coords}};
+            });
+            return {type:'FeatureCollection',features:result};
+        }
+        if(!overviewRef)overviewRef=overview();
         const polygonSeries = chart.series.push(am5map.MapPolygonSeries.new(root, {
-            geoJSON: worldData,
+            geoJSON: overviewRef,
         }));
+        let detail=false;
+        chart.on("zoomLevel",z=>{
+            if(!detail&&z>2.15){detail=true;polygonSeries.set("geoJSON",worldData);}
+            else if(detail&&z<1.85){detail=false;polygonSeries.set("geoJSON",overviewRef);}
+        });
         polygonSeries.mapPolygons.template.setAll({
             tooltipText: "{name}",
             interactive: true,
@@ -17643,10 +17679,20 @@ function GlobeView(props) {
                 rotationAnim = null;
             }
         }
-        startRotation();
+        let auto = true;
+        function syncRotation(){
+            if (!auto || document.hidden || selectedRef.current || !visible) stopRotation();
+            else if (!rotationAnim) startRotation();
+        }
+        let visible=true;
+        const observer = new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;syncRotation();});
+        observer.observe(divRef.current);
+        document.addEventListener("visibilitychange",syncRotation);
+        syncRotation();
         const el = divRef.current;
-        function onPointerDownStop() { stopRotation(); }
+        function onPointerDownStop() { auto=false; stopRotation(); }
         el.addEventListener("pointerdown", onPointerDownStop);
+        el.addEventListener("wheel",onPointerDownStop,{passive:true});
         function onDblClick(e) {
             chart.zoomIn();
         }
@@ -17728,13 +17774,16 @@ function GlobeView(props) {
             });
             return am5.Bullet.new(root2, { sprite: circle });
         });
-        amRef.current = { root, chart, pointSeries, stopRotation };
+        amRef.current = { root, chart, pointSeries, syncRotation };
         return () => {
             el.removeEventListener("pointerdown", onPointerDownStop);
             el.removeEventListener("dblclick", onDblClick);
             el.removeEventListener("pointerdown", onShiftDown);
             window.removeEventListener("pointermove", onShiftMove);
             window.removeEventListener("pointerup", onShiftUp);
+            observer.disconnect();
+            document.removeEventListener("visibilitychange",syncRotation);
+            el.removeEventListener("wheel",onPointerDownStop);
             root.dispose();
         };
     }, []);
@@ -17762,7 +17811,18 @@ function GlobeView(props) {
         });
         data.sort((a, b) => (a.selected ? 1 : 0) - (b.selected ? 1 : 0));
         pointSeries.data.setAll(data);
-    }, [filtered, selectedId]);
+    }, [filtered]);
+    useEffect(()=>{
+        const {pointSeries,syncRotation}=amRef.current;
+        if(!pointSeries)return;
+        const old=selectedRef.current;selectedRef.current=selectedId;
+        syncRotation();
+        for(const row of pointSeries.dataItems){
+            if(row.dataContext.id!==old && row.dataContext.id!==selectedId)continue;
+            row.dataContext.selected=row.dataContext.id===selectedId;
+            row.bullets?.[0]?.get("sprite")?.set("radius",row.dataContext.selected?7:4.2);
+        }
+    },[selectedId]);
     return (React.createElement("div", { className: "atlas-map-wrap atlas-globe-wrap" },
         React.createElement("div", { ref: divRef, className: "atlas-globe-canvas" }),
         failed && (React.createElement("div", { className: "atlas-globe-fallback" },
@@ -17776,6 +17836,12 @@ function GlobeView(props) {
 function App() {
     var _a;
     const policies = POLICIES;
+    React.useLayoutEffect(()=>{
+        const header=document.querySelector('.atlas-header');
+        const measure=()=>header.parentNode.style.setProperty('--header-height',header.offsetHeight+'px');
+        const observer=new ResizeObserver(measure);
+        measure();observer.observe(header);return ()=>observer.disconnect();
+    },[]);
     const [search, setSearch] = useState("");
     const [activeCategory, setActiveCategory] = useState(null);
     const [viewMode, setViewMode] = useState("map");
@@ -18768,8 +18834,49 @@ function App() {
           .atlas-main { padding: 18px 16px 40px; }
           .atlas-header { padding: 20px 16px 16px; }
         }
+        /* La cabecera conserva sus medidas al alternar las vistas. */
+        html { scrollbar-gutter:stable; }
+        .atlas-header{align-items:center;gap:12px 24px;padding:15px 24px}
+        .atlas-title-block{flex:1 1 480px}
+        .atlas-title-block h1{font-size:clamp(23px,2vw,28px);line-height:1.14;margin:0 0 6px}
+        .atlas-title-block p{font-size:13.5px;line-height:1.35;max-width:100ch}
+        .atlas-controls{flex-wrap:nowrap}
+        .atlas-root-map{height:auto;overflow:visible}
+        .atlas-root-map .atlas-body{flex:none;height:calc(100dvh - var(--header-height,105px));min-height:465px}
+        .atlas-main{min-width:0;overflow:visible}
+        .atlas-main-map{padding:10px 14px;overflow:hidden}
+        .atlas-globe-canvas{position:relative}
+        .atlas-globe-wrap .atlas-map-overlay-caption{position:absolute;left:76px;right:70px;bottom:8px;max-width:fit-content;margin:auto;text-align:center}
+        .atlas-sidebar{padding:10px 0;scrollbar-width:thin}
+        .atlas-sidebar-item{padding:8px 16px}
+        .atlas-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}
+        .atlas-footer{padding:10px 24px;gap:0}
+        .atlas-footer .gs-sign{max-width:none;padding:0;border:0}
+        .atlas-footer .atlas-last-updated{margin:0 0 4px}
+        .atlas-filter-panel{margin:0}
+        @media(max-width:1080px){
+          .atlas-title-block{flex-basis:100%}
+          .atlas-controls{width:100%}.atlas-search{min-width:0;flex:1}
+        }
+        @media(max-width:760px){
+          html{scrollbar-gutter:auto}
+          .atlas-header{padding:14px 16px 10px;gap:10px}
+          .atlas-title-block{min-width:0}
+          .atlas-title-block h1{font-size:clamp(19px,5.6vw,26px);margin-bottom:5px}
+          .atlas-title-block p{font-size:13px;line-height:1.32}
+          .atlas-controls{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+          .atlas-view-switch{grid-column:1/-1;display:flex}
+          .atlas-view-btn{flex:1;justify-content:center;min-height:38px}
+          .atlas-search{width:100%;font-size:16px}
+          .atlas-sidebar{flex:none;padding:4px 6px;scrollbar-width:thin}
+          .atlas-sidebar-item{font-size:13px;padding:8px 10px}
+          .atlas-main-map{padding:8px}
+          .atlas-root-map .atlas-body{min-height:440px}
+          .atlas-globe-wrap .atlas-map-overlay-caption{left:0;right:0;bottom:auto;position:static;max-width:none;width:100%}
+          .atlas-footer{padding:12px 16px}
+        }
       `),
-        React.createElement("header", { className: "atlas-header" + (viewMode === "map" ? " atlas-header-compact" : "") },
+        React.createElement("header", { className: "atlas-header" },
             React.createElement("div", { className: "atlas-title-block" }, (React.createElement(React.Fragment, null,
                 React.createElement("h1", null, "Atlas de Pol\u00EDticas Municipales"),
                 React.createElement("p", null, "Pol\u00EDticas p\u00FAblicas locales de otras ciudades del mundo, ordenadas por tem\u00E1tica y con un nivel de evidencia honesto para cada resultado citado \u2014 pensado para saber cu\u00E1les conviene tomar como modelo y cu\u00E1les conviene mirar con m\u00E1s cautela.")))),
@@ -18874,11 +18981,15 @@ function App() {
                         selectedPolicy.anio ? `${selectedPolicy.anio} · ` : "",
                         selectedPolicy.fuenteUrl ? (React.createElement("a", { href: selectedPolicy.fuenteUrl, target: "_blank", rel: "noreferrer" }, selectedPolicy.fuenteNombre || "fuente")) : (React.createElement("span", { className: "atlas-badge pending" }, "fuente pendiente"))),
                     React.createElement("button", { className: "atlas-copy-link", onClick: () => copyPolicyLink(selectedPolicy.id) }, copiedId === selectedPolicy.id ? "¡Copiado!" : "Copiar link"))))),
-        (React.createElement("footer", { className: "atlas-footer" + (viewMode === "map" ? " atlas-footer-compact" : "") },
+        (React.createElement("footer", { className: "atlas-footer" },
             React.createElement("p", { className: "atlas-last-updated" },
                 "\u00DAltima actualizaci\u00F3n: ",
                 LAST_UPDATED),
-            React.createElement("div", {"className": "gs-sign"}, React.createElement("span", {"className": "gs-id"}, React.createElement("span", {"className": "gs-logo", "aria-hidden": "true"}, "GS", React.createElement("span", {}, ".")), React.createElement("span", {}, React.createElement("span", {"className": "gs-intro"}, "Este proyecto fue desarrollado por "), React.createElement("span", {"className": "gs-name"}, "Gonzalo Sagarraga"), React.createElement("span", {"className": "gs-city"}, "San Francisco, Córdoba, Argentina · 2026"))), React.createElement("div", {"className": "gs-links"}, React.createElement("a", {"href": "https://www.instagram.com/gsagarraga", "target": "_blank", "rel": "noopener noreferrer"}, "Instagram"), React.createElement("a", {"href": "https://www.linkedin.com/in/gsagarraga/", "target": "_blank", "rel": "noopener noreferrer"}, "LinkedIn"), React.createElement("a", {"href": "mailto:gsagarraga@gmail.com"}, React.createElement("svg", {"aria-hidden": "true", "viewBox": "0 0 24 24", "fill": "none", "stroke": "currentColor", "strokeWidth": "1.8"}, React.createElement("rect", {"x": "2", "y": "5", "width": "20", "height": "14", "rx": "1"}), React.createElement("path", {"d": "m2 6 10 7L22 6"})), "Contacto"), React.createElement("a", {"className": "gs-more", "href": "https://gsagarraga.github.io/"}, "Más proyectos", React.createElement("svg", {"aria-hidden": "true", "viewBox": "0 0 24 24", "fill": "none", "stroke": "currentColor", "strokeWidth": "2"}, React.createElement("path", {"d": "M5 19 19 5M5 5H19V19"})))))))));
+            React.createElement("div", {"className": "gs-sign"}, React.createElement("span", {"className": "gs-id"}, React.createElement("span", {className:"gs-intro"}, "Este proyecto fue desarrollado por"),
+                React.createElement("span", {className:"gs-byline"},
+                  React.createElement("span", {className:"gs-logo","aria-hidden":true}, "GS", React.createElement("span", null, ".")),
+                  React.createElement("span", {className:"gs-name"}, "Gonzalo Sagarraga")),
+                React.createElement("span", {className:"gs-city"}, "San Francisco, Córdoba, Argentina · 2026")), React.createElement("div", {"className": "gs-links"}, React.createElement("a", {"href": "https://www.instagram.com/gsagarraga", "target": "_blank", "rel": "noopener noreferrer"}, "Instagram"), React.createElement("a", {"href": "https://www.linkedin.com/in/gsagarraga/", "target": "_blank", "rel": "noopener noreferrer"}, "LinkedIn"), React.createElement("a", {"href": "mailto:gsagarraga@gmail.com"}, React.createElement("svg", {"aria-hidden": "true", "viewBox": "0 0 24 24", "fill": "none", "stroke": "currentColor", "strokeWidth": "1.8"}, React.createElement("rect", {"x": "2", "y": "5", "width": "20", "height": "14", "rx": "1"}), React.createElement("path", {"d": "m2 6 10 7L22 6"})), "Contacto"), React.createElement("a", {"className": "gs-more", "href": "https://gsagarraga.github.io/"}, "Más proyectos", React.createElement("svg", {"aria-hidden": "true", "viewBox": "0 0 24 24", "fill": "none", "stroke": "currentColor", "strokeWidth": "2"}, React.createElement("path", {"d": "M5 19 19 5M5 5H19V19"})))))))));
 }
 
     ReactDOM.createRoot(document.getElementById("root")).render(React.createElement(App));
